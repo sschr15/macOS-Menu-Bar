@@ -9,12 +9,10 @@ package com.sschr15.mods.macintegration.inputs.objc;
 import ca.weblite.objc.Client;
 import ca.weblite.objc.Proxy;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.sschr15.mods.macintegration.Platform;
 import com.sschr15.mods.macintegration.inputs.mixin.InputConstantsKeyMixin;
 import com.sschr15.mods.macintegration.inputs.mixin.KeyBindsScreenAccessor;
 import com.sschr15.mods.macintegration.objc.Block;
 import com.sun.jna.*;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
@@ -67,7 +65,7 @@ public class PressureHandler {
     private static void handleKeyBindingScreen() {
         if (!(Minecraft.getInstance().screen instanceof KeyBindsScreen screen)) return;
         if (screen.selectedKey != null) {
-            Minecraft.getInstance().options.setKey(screen.selectedKey, FORCE_TOUCH);
+            screen.selectedKey.setKey(FORCE_TOUCH);
             screen.selectedKey = null;
             ((KeyBindsScreenAccessor) screen).macintegration$getKeyBindsList().resetMappingAndUpdateButtons();
         }

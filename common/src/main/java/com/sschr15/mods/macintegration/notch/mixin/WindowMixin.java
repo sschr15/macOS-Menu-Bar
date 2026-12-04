@@ -19,10 +19,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class WindowMixin {
     @Shadow
     @Final
-    private long window;
+    private long handle;
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void init(CallbackInfo ci) {
-        ZoomButtonHandler.init(window);
+        ZoomButtonHandler.init(handle);
     }
 }

@@ -33,7 +33,7 @@ public class ZoomButtonHandler {
     private static EventCallback eventCallback;
 
     public static void init(long windowHandle) {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
 
         Proxy window = new Proxy(new Pointer(GLFWNativeCocoa.glfwGetCocoaWindow(windowHandle)));
         Proxy zoomButton = window.sendProxy("standardWindowButton:", ZOOM_BUTTON);

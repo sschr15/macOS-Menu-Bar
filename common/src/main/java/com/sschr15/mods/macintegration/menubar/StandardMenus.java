@@ -14,9 +14,9 @@ public class StandardMenus {
             if (MacIntegration.platform.isModLoaded("iris")) {
                 new ShadersMenu().addMenu(bar);
             }
-            if (MacIntegration.platform.isModLoaded("emi")) {
-                new EmiMenu().addMenu(bar);
-            }
+//            if (MacIntegration.platform.isModLoaded("emi")) {
+//                new EmiMenu().addMenu(bar);
+//            }
 
             new DebugMenu().addMenu(bar);
         });

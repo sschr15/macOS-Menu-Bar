@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerMixin {
-    @Inject(method = "setPermissionLevel", at = @At("RETURN"))
+    @Inject(method = "setPermissions", at = @At("RETURN"))
     private void updateMenuFromPermissionChange(CallbackInfo ci) {
         DebugMenu.refresh();
     }

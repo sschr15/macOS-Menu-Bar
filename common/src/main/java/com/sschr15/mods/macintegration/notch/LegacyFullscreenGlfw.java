@@ -27,7 +27,7 @@ public final class LegacyFullscreenGlfw implements ObjCUtils, LegacyFullscreen {
     private WindowData savedData;
 
     private long getWindowHandle() {
-        return Minecraft.getInstance().getWindow().getWindow();
+        return Minecraft.getInstance().getWindow().handle();
     }
 
     private long identifyMacbookScreen() {

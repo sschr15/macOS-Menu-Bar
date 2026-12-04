@@ -15,9 +15,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Locale;
-import java.util.Properties;
-import java.util.ServiceLoader;
+import java.util.*;
 
 @ApiStatus.Internal
 public class MacIntegration {
@@ -25,12 +23,17 @@ public class MacIntegration {
     public static final Platform platform = loadPlatform();
     
     private static Platform loadPlatform() {
-        return ServiceLoader.load(Platform.class)
-                .stream()
-                .map(ServiceLoader.Provider::get)
-                .filter(p -> p.getClass().getPackageName().startsWith("com.sschr15.mods.macintegration"))
-                .findAny()
-                .orElseThrow();
+        Iterable<ServiceLoader.Provider<Platform>> providers = ServiceLoader.load(Platform.class).stream()::iterator;
+        RuntimeException exception = new RuntimeException("No platform provider found!");
+        for (ServiceLoader.Provider<Platform> provider : providers) {
+            try {
+                return provider.get();
+            } catch (ServiceConfigurationError e) {
+                LOGGER.debug("Skipping provider for {}", provider.type(), e);
+                exception.addSuppressed(e);
+            }
+        }
+        throw exception;
     }
 
     public static void loadConfig() {

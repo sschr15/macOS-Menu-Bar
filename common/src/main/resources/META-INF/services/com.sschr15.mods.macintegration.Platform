@@ -4,4 +4,5 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 #
 
-com.sschr15.mods.macintegration.FabricPlatform
+com.sschr15.mods.macintegration.fabric.FabricPlatform
+com.sschr15.mods.macintegration.neoforge.NeoforgePlatform

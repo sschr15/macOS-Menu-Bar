@@ -1,14 +1,17 @@
 pluginManagement {
     repositories {
         maven("https://maven.fabricmc.net/") { name = "Fabric" }
-        maven("https://maven.architectury.dev/") { name = "Architectury" }
-        maven("https://files.minecraftforge.net/maven/")
         gradlePluginPortal()
+        mavenCentral()
     }
 }
+
+includeBuild("build-logic")
 
 include(
     ":common",
     ":fabric",
     ":neoforge",
 )
+
+rootProject.name = "mac-integration"

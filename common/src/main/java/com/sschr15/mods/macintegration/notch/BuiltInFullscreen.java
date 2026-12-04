@@ -21,13 +21,13 @@ public final class BuiltInFullscreen implements LegacyFullscreen {
 
     @Override
     public void toggleFullscreen() {
-        Proxy window = new Proxy(new Pointer(GLFWNativeCocoa.glfwGetCocoaWindow(Minecraft.getInstance().getWindow().getWindow())));
+        Proxy window = new Proxy(new Pointer(GLFWNativeCocoa.glfwGetCocoaWindow(Minecraft.getInstance().getWindow().handle())));
         window.send("toggleFullScreen:", Pointer.NULL);
     }
 
     @Override
     public boolean shutdown() {
-        Proxy window = new Proxy(new Pointer(GLFWNativeCocoa.glfwGetCocoaWindow(Minecraft.getInstance().getWindow().getWindow())));
+        Proxy window = new Proxy(new Pointer(GLFWNativeCocoa.glfwGetCocoaWindow(Minecraft.getInstance().getWindow().handle())));
         int styleMask = window.sendInt("styleMask");
         if ((styleMask & FULLSCREEN_MASK) != 0) {
             window.send("toggleFullScreen:", Pointer.NULL);

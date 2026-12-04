@@ -7,11 +7,12 @@
 package com.sschr15.mods.macintegration.menubar.mixin;
 
 import net.minecraft.client.KeyboardHandler;
+import net.minecraft.client.input.KeyEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(KeyboardHandler.class)
 public interface KeyboardHandlerAccessor {
     @Invoker("handleDebugKeys")
-    boolean menubar$runArbitraryRequest(int keyCode);
+    boolean menubar$runArbitraryRequest(KeyEvent event);
 }

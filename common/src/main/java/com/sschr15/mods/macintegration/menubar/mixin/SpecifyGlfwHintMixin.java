@@ -21,6 +21,7 @@ package com.sschr15.mods.macintegration.menubar.mixin;
 import ca.weblite.objc.Client;
 import com.mojang.blaze3d.platform.GLX;
 import com.sschr15.mods.macintegration.menubar.objc.MenuBar;
+import com.sschr15.mods.macintegration.menubar.objc.Modifiers;
 import com.sschr15.mods.macintegration.menubar.objc.Submenu;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;

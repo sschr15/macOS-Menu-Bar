@@ -6,17 +6,20 @@
 
 package com.sschr15.mods.macintegration.inputs.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.sschr15.mods.macintegration.inputs.MacosInputs;
 import net.minecraft.client.MouseHandler;
-import org.objectweb.asm.Opcodes;
+import net.minecraft.client.input.MouseButtonInfo;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixins {
-    @ModifyExpressionValue(method = "onPress", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;ON_OSX:Z", opcode = Opcodes.GETSTATIC))
-    private boolean disableCtrlClickIfOpted(boolean onMacOs) {
-        return onMacOs && MacosInputs.CONTROL_CLICK_IS_RIGHT_CLICK.get();
+    @Inject(method = "simulateRightClick", at = @At("HEAD"), cancellable = true)
+    private void disableCtrlClickIfOpted(MouseButtonInfo info, boolean pressed, CallbackInfoReturnable<MouseButtonInfo> cir) {
+        if (MacosInputs.CONTROL_CLICK_IS_RIGHT_CLICK.get()) {
+            cir.setReturnValue(info);
+        }
     }
 }

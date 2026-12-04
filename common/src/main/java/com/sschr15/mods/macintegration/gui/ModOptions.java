@@ -10,8 +10,6 @@ import com.sschr15.mods.macintegration.MacIntegration;
 import com.sschr15.mods.macintegration.inputs.MacosInputs;
 import com.sschr15.mods.macintegration.notch.LegacyFullscreen;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;

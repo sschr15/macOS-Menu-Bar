@@ -4,24 +4,49 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-architectury {
-    injectInjectables = false
-    common(rootProject.property("enabled_platforms").toString().split(","))
+plugins {
+    id("multiloader-common")
+    id("net.neoforged.moddev")
 }
 
-val minecraftVersion = rootProject.property("minecraft_version").toString()
-val parchmentVersion = rootProject.property("parchment_version").toString()
-val emiVersion = rootProject.property("emi_version").toString()
+neoForge {
+    neoFormVersion = rootProject.findProperty("neo_form_version").toString()
+}
 
 dependencies {
-    minecraft("com.mojang:minecraft:$minecraftVersion")
-    @Suppress("UnstableApiUsage")
-    mappings(loom.layered {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-$minecraftVersion:$parchmentVersion@zip")
-    })
+    compileOnly("net.fabricmc:sponge-mixin:0.17.4+mixin.0.8.7")
+    compileOnly("io.github.llamalad7:mixinextras-common:0.5.3")
+    annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3")
+    
+    compileOnly("maven.modrinth:iris:1.11.4+26.1-neoforge")
+}
 
-    modImplementation("net.fabricmc:fabric-loader:0.20.1")
-    modCompileOnly("dev.emi:emi-xplat-intermediary:$emiVersion")
-    modCompileOnly("maven.modrinth:iris:1.8.14-beta.1+1.21.1-fabric")
+configurations {
+    create("commonJava") {
+        isCanBeResolved = false
+        isCanBeConsumed = true
+    }
+    create("commonResources") {
+        isCanBeResolved = false
+        isCanBeConsumed = true
+    }
+}
+
+artifacts {
+    add("commonJava", sourceSets["main"].java.sourceDirectories.singleFile)
+    add("commonResources", sourceSets["main"].resources.sourceDirectories.singleFile)
+}
+
+configurations {
+    val loaderAttribute = Attribute.of("io.github.mcgradleconventions.loader", String::class.java)
+    val base = listOf("apiElements", "runtimeElements", "sourcesElements", "javadocElements")
+    val configs = sourceSets.flatMap { listOf(it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName) }
+
+    (base + configs).forEach {
+        it {
+            attributes {
+                attribute(loaderAttribute, "common")
+            }
+        }
+    }
 }

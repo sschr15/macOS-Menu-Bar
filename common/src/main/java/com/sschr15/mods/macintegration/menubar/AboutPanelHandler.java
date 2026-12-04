@@ -22,7 +22,7 @@ public class AboutPanelHandler extends NSObject {
         Proxy dictionary = getClient().sendProxy("NSMutableDictionary", "dictionaryWithCapacity:", 6);
         dictionary.send("setObject:forKey:", "Minecraft", "ApplicationName");
         dictionary.send("setObject:forKey:", getClient().sendProxy("NSApplication", "sharedApplication").send("applicationIconImage"), "ApplicationIcon");
-        dictionary.send("setObject:forKey:", SharedConstants.getCurrentVersion().getName(), "ApplicationVersion");
+        dictionary.send("setObject:forKey:", SharedConstants.getCurrentVersion().name(), "ApplicationVersion");
         dictionary.send("setObject:forKey:", "Java " + System.getProperty("java.version"), "Version");
         dictionary.send("setObject:forKey:", buildCredits(), "Credits");
         dictionary.send("setObject:forKey:", "Copyright Mojang AB. Do not distribute!", "Copyright");

@@ -5,69 +5,44 @@
  */
 
 plugins {
-    id("com.gradleup.shadow")
+    id("multiloader-loader")
+    id("net.neoforged.moddev")
 }
 
-architectury {
-    platformSetupLoomIde()
-    neoForge()
-}
+neoForge {
+    version = rootProject.findProperty("neoforge_version").toString()
+    mods {
+        create(rootProject.findProperty("mod_id").toString()) {
+            sourceSet(sourceSets["main"])
+        }
+    }
 
-val common = configurations.register("common") {
-    isCanBeResolved = true
-    isCanBeConsumed = false
+    runs {
+        create("client") {
+            client()
+            jvmArgument("-Dmixin.debug.export=true")
+            ideName = "Neoforge Client"
+        }
+    }
 }
-val shadowBundle = configurations.register("shadowBundle") {
-    isCanBeResolved = true
-    isCanBeConsumed = false
-}
-
-configurations {
-    compileClasspath.get().extendsFrom(common.get())
-    runtimeClasspath.get().extendsFrom(common.get())
-    getByName("developmentNeoForge").extendsFrom(common.get())
-}
-
-repositories {
-    maven("https://maven.neoforged.net/releases") { name = "NeoForged" }
-}
-
-val minecraftVersion = rootProject.property("minecraft_version").toString()
-val parchmentVersion = rootProject.property("parchment_version").toString()
-val neoforgeVersion = rootProject.property("neoforge_version").toString()
-val emiVersion = rootProject.property("emi_version").toString()
 
 dependencies {
-    minecraft("com.mojang:minecraft:$minecraftVersion")
-    @Suppress("UnstableApiUsage")
-    mappings(loom.layered {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-$minecraftVersion:$parchmentVersion@zip")
-    })
-
-    neoForge("net.neoforged:neoforge:$neoforgeVersion")
-
-    common(project(path = ":common", configuration = "namedElements")) { isTransitive = false }
-    shadowBundle(project(path = ":common", configuration = "transformProductionNeoForge"))
-    
-    modRuntimeOnly("dev.emi:emi-neoforge:$emiVersion")
+    compileOnly("maven.modrinth:iris:1.11.4+26.1-neoforge")
 }
 
-tasks.processResources {
-    inputs.property("version", project.version)
+sourceSets["main"].resources.srcDir("build/generated/resources")
 
-    filesMatching("META-INF/neoforge.mods.toml") {
-        expand(mapOf("version" to inputs.properties["version"]))
-    }
-}
+configurations {
+    val loaderAttribute = Attribute.of("io.github.mcgradleconventions.loader", String::class.java)
+    val base = listOf("apiElements", "runtimeElements", "sourcesElements", "javadocElements")
+    val configs =
+        sourceSets.flatMap { listOf(it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName) }
 
-tasks {
-    shadowJar {
-        configurations.set(listOf(shadowBundle.get()))
-        archiveClassifier = "dev-shadow"
-    }
-
-    remapJar {
-        inputFile = shadowJar.get().archiveFile
+    (base + configs).forEach {
+        it {
+            attributes {
+                attribute(loaderAttribute, "neoforge")
+            }
+        }
     }
 }

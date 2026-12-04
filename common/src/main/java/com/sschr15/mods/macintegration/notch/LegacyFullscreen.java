@@ -10,29 +10,26 @@ import com.demonwav.mcdev.annotations.Translatable;
 import com.llamalad7.mixinextras.lib.semver.Version;
 import com.mojang.serialization.Codec;
 import com.sschr15.mods.macintegration.MacIntegration;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ByIdMap;
-import net.minecraft.util.OptionEnum;
 
 import java.util.Arrays;
 import java.util.function.IntFunction;
-import java.util.function.Supplier;
 
 public sealed interface LegacyFullscreen permits LegacyFullscreenGlfw, LegacyFullscreenObjC, BuiltInFullscreen {
     Version MINIMUM_MACOS = Version.parse("12", false);
     OptionInstance<FullscreenImplementation> IMPLEMENTATION = new OptionInstance<>(
             "option.macintegration.use_legacy_fullscreen",
             option -> Tooltip.create(Component.translatable(option.key + ".tooltip")),
-            OptionInstance.forOptionEnum(),
+            (_, e) -> e.getText(),
             new OptionInstance.Enum<>(Arrays.asList(FullscreenImplementation.values()), Codec.INT.xmap(FullscreenImplementation.BY_ID::apply, FullscreenImplementation::getId)),
             FullscreenImplementation.NONE,
             ignored -> MacIntegration.saveConfig()
     );
 
-    enum FullscreenImplementation implements OptionEnum {
+    enum FullscreenImplementation {
         NONE(0, "disabled", new BuiltInFullscreen()),
         AUTO_OBJC(1, "auto", new LegacyFullscreenObjC(false)),
         OBJC(2, "objc", new LegacyFullscreenObjC(true)),
@@ -51,14 +48,12 @@ public sealed interface LegacyFullscreen permits LegacyFullscreenGlfw, LegacyFul
             this.implementation = implementation;
         }
 
-        @Override
         public int getId() {
             return id;
         }
 
-        @Override
-        public String getKey() {
-            return key;
+        public Component getText() {
+            return Component.translatable(key);
         }
     }
 

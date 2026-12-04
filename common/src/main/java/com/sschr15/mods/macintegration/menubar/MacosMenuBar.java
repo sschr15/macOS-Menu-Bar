@@ -6,15 +6,12 @@
 
 package com.sschr15.mods.macintegration.menubar;
 
-import com.mojang.blaze3d.pipeline.RenderCall;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.sschr15.mods.macintegration.MacIntegration;
-import com.sschr15.mods.macintegration.Platform;
 import com.sschr15.mods.macintegration.menubar.objc.MenuBar;
 import com.sschr15.mods.macintegration.menubar.objc.Modifiers;
 import com.sschr15.mods.macintegration.menubar.objc.Submenu;
 import com.sschr15.mods.macintegration.notch.LegacyFullscreen;
-import com.sschr15.mods.macintegration.notch.LegacyFullscreenGlfw;
 import com.sschr15.mods.macintegration.objc.ObjCUtils;
 import com.sun.jna.Pointer;
 import net.minecraft.client.Minecraft;
@@ -31,11 +28,11 @@ public class MacosMenuBar implements ObjCUtils {
     private static final List<Consumer<MenuBar>> HANDLERS = new ArrayList<>();
     private static MenuBar menuBar;
 
-    public static void runOnRenderThread(RenderCall call) {
+    public static void runOnRenderThread(Runnable call) {
         if (RenderSystem.isOnRenderThread()) {
-            call.execute();
+            call.run();
         } else {
-            RenderSystem.recordRenderCall(call);
+            RenderSystem.queueFencedTask(call);
         }
     }
 
@@ -43,7 +40,8 @@ public class MacosMenuBar implements ObjCUtils {
         if (menuBar == null) {
             HANDLERS.add(setup);
         } else {
-            runOnRenderThread(() -> setup.accept(menuBar));
+            RenderSystem.assertOnRenderThread();
+            setup.accept(menuBar);
         }
     }
 
@@ -60,11 +58,9 @@ public class MacosMenuBar implements ObjCUtils {
 
             Submenu appMenu = menuBar.menu(Component.translatable("menu.game"));
             appMenu.services();
-            appMenu.option(Component.translatable("menu.options"), ",", () -> Minecraft.getInstance().setScreen(new OptionsScreen(Minecraft.getInstance().screen, Minecraft.getInstance().options)));
+            appMenu.option(Component.translatable("menu.options"), ",", () -> Minecraft.getInstance().setScreen(new OptionsScreen(Minecraft.getInstance().screen, Minecraft.getInstance().options, Minecraft.getInstance().level != null)));
 
-            if (MacIntegration.platform != null) {
-                MacIntegration.platform.addModsOption(appMenu);
-            }
+            MacIntegration.platform.addModsOption(appMenu);
 
             appMenu.separator();
             appMenu.option(Component.translatable("menubar.app_menu.hide"), "hide:", "h");
@@ -78,7 +74,7 @@ public class MacosMenuBar implements ObjCUtils {
             Submenu window = menuBar.window();
             window.option(Component.translatable("menubar.window.minimize"), "performMiniaturize:", "m");
             window.option(Component.translatable("menubar.window.zoom"), "performZoom:", "z");
-            window.option(Component.translatable("menubar.window.enter_full_screen"), "f", () -> {
+            window.option(Component.literal("Enter Full Screen"), "f", () -> {
                 LegacyFullscreen implementation = LegacyFullscreen.IMPLEMENTATION.get().implementation;
                 if (implementation.useLegacyMethod()) {
                     implementation.toggleFullscreen();

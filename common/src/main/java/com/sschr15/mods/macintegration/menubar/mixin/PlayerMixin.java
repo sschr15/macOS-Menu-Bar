@@ -20,9 +20,4 @@ public abstract class PlayerMixin {
     private void refreshDebugMenu(CallbackInfo ci) {
         DebugMenu.refresh();
     }
-
-    @Inject(method = "handleEntityEvent", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/player/Player;reducedDebugInfo:Z", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
-    private void refreshDebugMenuButFromEntityEvents(CallbackInfo ci) {
-        DebugMenu.refresh();
-    }
 }

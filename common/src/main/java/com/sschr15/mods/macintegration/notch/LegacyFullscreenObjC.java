@@ -26,7 +26,7 @@ public final class LegacyFullscreenObjC implements LegacyFullscreen, ObjCUtils {
     }
 
     private static Proxy window() {
-        long handle = Minecraft.getInstance().getWindow().getWindow();
+        long handle = Minecraft.getInstance().getWindow().handle();
         Pointer nsWindowPtr = new Pointer(GLFWNativeCocoa.glfwGetCocoaWindow(handle));
         return new Proxy(nsWindowPtr);
     }

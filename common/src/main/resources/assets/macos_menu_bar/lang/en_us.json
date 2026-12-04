@@ -34,5 +34,6 @@
   "menubar.window": "Window",
   "menubar.window.enter_full_screen": "Enter Full Screen",
   "menubar.window.minimize": "Minimize",
-  "menubar.window.zoom": "Zoom"
+  "menubar.window.zoom": "Zoom",
+  "macintegration.debug.set_profile": "Profiles"
 }
