@@ -29,6 +29,8 @@ tasks {
         description = "Create a mega-jar with all modloaders' files"
         group = "build"
 
+        archiveVersion = archiveVersion.get() + "+mc${project.findProperty("minecraft_version")}"
+
         from(subprojects
             .filter { it.findProperty("loom.platform") != null }
             .map { it.tasks.getByName<Jar>("jar").also { task -> dependsOn(task) }.outputs.files.singleFile }

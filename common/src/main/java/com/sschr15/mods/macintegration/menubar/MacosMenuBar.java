@@ -58,7 +58,7 @@ public class MacosMenuBar implements ObjCUtils {
 
             Submenu appMenu = menuBar.menu(Component.translatable("menu.game"));
             appMenu.services();
-            appMenu.option(Component.translatable("menu.options"), ",", () -> Minecraft.getInstance().setScreen(new OptionsScreen(Minecraft.getInstance().screen, Minecraft.getInstance().options, Minecraft.getInstance().level != null)));
+            appMenu.option(Component.translatable("menu.options"), ",", () -> Minecraft.getInstance().gui.setScreen(new OptionsScreen(Minecraft.getInstance().gui.screen(), Minecraft.getInstance().options, Minecraft.getInstance().level != null)));
 
             MacIntegration.platform.addModsOption(appMenu);
 
@@ -86,7 +86,7 @@ public class MacosMenuBar implements ObjCUtils {
             Submenu help = menuBar.help();
             AboutPanelHandler about = new AboutPanelHandler();
             help.option(Component.translatable("menubar.help.about"), "loadAboutPanel:", "").setTarget(about);
-            help.option(Component.translatable("options.credits_and_attribution"), "", () -> Minecraft.getInstance().setScreen(new CreditsAndAttributionScreen(Minecraft.getInstance().screen)));
+            help.option(Component.translatable("options.credits_and_attribution"), "", () -> Minecraft.getInstance().gui.setScreen(new CreditsAndAttributionScreen(Minecraft.getInstance().gui.screen())));
 
             menuBar.update();
         });

@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
-import net.neoforged.neoforge.client.gui.ModListScreen;
+import net.neoforged.neoforge.client.gui.modlist.ModListScreen;
 
 import java.nio.file.Path;
 import java.util.ServiceConfigurationError;
@@ -29,15 +29,8 @@ public class NeoforgePlatform implements Platform {
     }
     @Override
     public void addModsOption(Submenu appMenu) {
-        appMenu.option(Component.translatable("fml.menu.mods.title"), "", () -> {
-            try {
-                Class<?> newScreenClass = Class.forName("net.neoforged.neoforge.client.gui.modlist.ModListScreen");
-                Screen screen = (Screen) newScreenClass.getMethod("create", Screen.class).invoke(null, Minecraft.getInstance().screen);
-                Minecraft.getInstance().setScreen(screen);
-            } catch (Throwable t) {
-                LOGGER.warn("cannot show fancy screen, showing less fancy screen", t);
-                Minecraft.getInstance().setScreen(new ModListScreen(Minecraft.getInstance().screen));
-            }
+        appMenu.option(Component.translatable("fml.menu.mods"), "", () -> {
+            Minecraft.getInstance().gui.setScreen(ModListScreen.create(Minecraft.getInstance().gui.screen()));
         });
     }
 

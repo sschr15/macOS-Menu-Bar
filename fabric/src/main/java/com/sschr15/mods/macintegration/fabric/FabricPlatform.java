@@ -57,6 +57,6 @@ public class FabricPlatform implements Platform {
 // separated to avoid potential class loading issues - optional dependencies is hard tm
 class ModMenuOption {
     static void init(Submenu appMenu) {
-        appMenu.option(Component.translatable("modmenu.title"), "", () -> Minecraft.getInstance().setScreen(new ModsScreen(Minecraft.getInstance().screen)));
+        appMenu.option(Component.translatable("modmenu.title"), "", () -> Minecraft.getInstance().gui.setScreen(new ModsScreen(Minecraft.getInstance().gui.screen())));
     }
 }

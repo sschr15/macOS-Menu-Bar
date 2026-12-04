@@ -63,7 +63,7 @@ public class PressureHandler {
     }
 
     private static void handleKeyBindingScreen() {
-        if (!(Minecraft.getInstance().screen instanceof KeyBindsScreen screen)) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof KeyBindsScreen screen)) return;
         if (screen.selectedKey != null) {
             screen.selectedKey.setKey(FORCE_TOUCH);
             screen.selectedKey = null;
