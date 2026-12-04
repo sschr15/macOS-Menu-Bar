@@ -12,10 +12,10 @@ plugins {
 dependencies {
     minecraft("com.mojang:minecraft:${rootProject.findProperty("minecraft_version")}")
     implementation("net.fabricmc:fabric-loader:${rootProject.findProperty("fabric_loader_version")}")
-    implementation("com.terraformersmc:modmenu:18.0.2")
+    implementation("com.terraformersmc:modmenu:20.0.4")
     compileOnly("maven.modrinth:iris:1.11.4+26.1-fabric")
-    include("net.fabricmc.fabric-api:fabric-api-base:2.0.3+ece0632359")
-    include("net.fabricmc.fabric-api:fabric-resource-loader-v1:2.0.9+d871b99e59")
+    include("net.fabricmc.fabric-api:fabric-api-base:2.0.4+ece063239e")
+    include("net.fabricmc.fabric-api:fabric-resource-loader-v1:2.0.13+9edec1269e")
 }
 
 loom {
