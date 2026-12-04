@@ -10,9 +10,9 @@ import com.sschr15.mods.macintegration.inputs.objc.PressureHandler;
 import net.minecraft.client.OptionInstance;
 
 public class MacosInputs {
-    public static final OptionInstance<Boolean> CONTROL_CLICK_IS_RIGHT_CLICK = OptionInstance.createBoolean(
-            "option.macintegration.control_click_is_right_click", true
-    );
+//    public static final OptionInstance<Boolean> CONTROL_CLICK_IS_RIGHT_CLICK = OptionInstance.createBoolean(
+//            "option.macintegration.control_click_is_right_click", true
+//    );
 
     public static void init() {
         PressureHandler.init();

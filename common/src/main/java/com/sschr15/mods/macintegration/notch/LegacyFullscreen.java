@@ -33,7 +33,7 @@ public sealed interface LegacyFullscreen permits LegacyFullscreenGlfw, LegacyFul
         NONE(0, "disabled", new BuiltInFullscreen()),
         AUTO_OBJC(1, "auto", new LegacyFullscreenObjC(false)),
         OBJC(2, "objc", new LegacyFullscreenObjC(true)),
-        GLFW(3, "glfw", new LegacyFullscreenGlfw()),
+//        GLFW(3, "glfw", new LegacyFullscreenGlfw()),
 
         ;
 

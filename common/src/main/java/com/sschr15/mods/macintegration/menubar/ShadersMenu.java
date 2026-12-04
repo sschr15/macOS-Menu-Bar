@@ -61,7 +61,8 @@ public class ShadersMenu extends NSObject {
                 Iris.getShaderpacksDirectory().register(watcher, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_DELETE, StandardWatchEventKinds.ENTRY_MODIFY);
 
                 while (true) {
-                    Option disabled = shaders.option(Component.translatable("label.iris.false"), "disableShaders:", "");
+                    Option disabled = Option.of(Component.translatable("label.iris.false"), "disableShaders:", "");
+                    shaders.add(disabled);
                     disabled.setTarget(this);
                     theDisabledOption = disabled;
                     if (!Iris.getIrisConfig().areShadersEnabled()) {
@@ -73,7 +74,8 @@ public class ShadersMenu extends NSObject {
                     shaderPacks = Iris.getShaderpacksDirectoryManager().enumerate();
 
                     for (String shaderPack : shaderPacks) {
-                        Option option = shaders.option(Component.literal(shaderPack), "setShaderPack:", "");
+                        Option option = Option.of(Component.literal(shaderPack), "setShaderPack:", "");
+                        shaders.add(option);
                         option.setTarget(this);
                         boolean enabled = Iris.getIrisConfig().areShadersEnabled() && shaderPack.equals(Iris.getCurrentPackName());
                         option.setState(enabled ? StateValue.ON : StateValue.OFF);

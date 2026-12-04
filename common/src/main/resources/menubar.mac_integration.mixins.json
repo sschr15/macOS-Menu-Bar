@@ -11,8 +11,7 @@
     "LocalPlayerMixin",
     "OptionsMixin",
     "PlayerMixin",
-    "ResourceLoadStateTrackerMixin",
-    "SpecifyGlfwHintMixin"
+    "ResourceLoadStateTrackerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

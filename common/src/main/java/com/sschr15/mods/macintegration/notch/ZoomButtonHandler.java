@@ -10,10 +10,8 @@ import ca.weblite.objc.Client;
 import ca.weblite.objc.Proxy;
 import ca.weblite.objc.Runtime;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.sschr15.mods.macintegration.objc.Block;
+import com.sschr15.mods.macintegration.MacIntegration;
 import com.sun.jna.*;
-import com.sun.jna.ptr.IntByReference;
-import org.lwjgl.glfw.GLFWNativeCocoa;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,7 +33,7 @@ public class ZoomButtonHandler {
     public static void init(long windowHandle) {
         RenderSystem.assertOnRenderThread();
 
-        Proxy window = new Proxy(new Pointer(GLFWNativeCocoa.glfwGetCocoaWindow(windowHandle)));
+        Proxy window = MacIntegration.getWindow(windowHandle);
         Proxy zoomButton = window.sendProxy("standardWindowButton:", ZOOM_BUTTON);
 
         Proxy target = zoomButton.sendProxy("target");

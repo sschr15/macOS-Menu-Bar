@@ -4,10 +4,8 @@
   "package": "com.sschr15.mods.macintegration.inputs.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "ControlsScreenMixin",
     "InputConstantsKeyMixin",
-    "KeyBindsScreenAccessor",
-    "MouseHandlerMixins"
+    "KeyBindsScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

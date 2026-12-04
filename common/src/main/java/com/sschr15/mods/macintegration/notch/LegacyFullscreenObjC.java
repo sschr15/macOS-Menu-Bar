@@ -8,11 +8,10 @@ package com.sschr15.mods.macintegration.notch;
 
 import ca.weblite.objc.Proxy;
 import com.llamalad7.mixinextras.lib.semver.Version;
+import com.sschr15.mods.macintegration.MacIntegration;
 import com.sschr15.mods.macintegration.objc.ObjCUtils;
 import com.sschr15.mods.macintegration.objc.StructHandler;
 import com.sun.jna.Pointer;
-import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFWNativeCocoa;
 import oshi.jna.platform.mac.CoreGraphics;
 
 // looks nice tm
@@ -25,12 +24,6 @@ public final class LegacyFullscreenObjC implements LegacyFullscreen, ObjCUtils {
         this.force = force;
     }
 
-    private static Proxy window() {
-        long handle = Minecraft.getInstance().getWindow().handle();
-        Pointer nsWindowPtr = new Pointer(GLFWNativeCocoa.glfwGetCocoaWindow(handle));
-        return new Proxy(nsWindowPtr);
-    }
-
     @Override
     public boolean useLegacyMethod() {
         if (force) return true;
@@ -40,7 +33,7 @@ public final class LegacyFullscreenObjC implements LegacyFullscreen, ObjCUtils {
             return false;
         }
 
-        Proxy window = window();
+        Proxy window = MacIntegration.getWindow();
         Proxy screen = window.sendProxy("screen");
         NSEdgeInsets insets = StructHandler.performSelector(NSEdgeInsets.class, screen, "safeAreaInsets");
         return insets.top != 0.0;

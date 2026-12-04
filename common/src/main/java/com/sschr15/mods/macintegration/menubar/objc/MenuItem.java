@@ -13,7 +13,7 @@ import ca.weblite.objc.annotations.Msg;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.ApiStatus;
 
-public sealed class MenuItem permits Option, Submenu {
+public sealed class MenuItem permits NativeMenuItem, Option, Separator, Submenu {
     static class ComponentUpdater extends NSObject {
         final Component component;
 
@@ -93,6 +93,8 @@ public sealed class MenuItem permits Option, Submenu {
     @ApiStatus.Internal
     public void refresh() {
         Proxy representedObject = item.sendProxy("representedObject");
-        representedObject.send("updateForMenuItem:", item);
+        if (representedObject != null) {
+            representedObject.send("updateForMenuItem:", item);
+        }
     }
 }

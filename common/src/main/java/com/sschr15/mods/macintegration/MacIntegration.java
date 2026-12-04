@@ -6,13 +6,22 @@
 
 package com.sschr15.mods.macintegration;
 
+import ca.weblite.objc.Proxy;
 import com.sschr15.mods.macintegration.inputs.MacosInputs;
 import com.sschr15.mods.macintegration.notch.LegacyFullscreen;
+import com.sun.jna.Pointer;
+import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.ApiStatus;
+import org.lwjgl.sdl.SDL;
+import org.lwjgl.sdl.SDLProperties;
+import org.lwjgl.sdl.SDLVideo;
+import org.lwjgl.system.NativeType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -45,9 +54,9 @@ public class MacIntegration {
                 properties.load(is);
             }
 
-            if (properties.containsKey("ctrl_click")) {
-                MacosInputs.CONTROL_CLICK_IS_RIGHT_CLICK.set(Boolean.parseBoolean(properties.getProperty("ctrl_click")));
-            }
+//            if (properties.containsKey("ctrl_click")) {
+//                MacosInputs.CONTROL_CLICK_IS_RIGHT_CLICK.set(Boolean.parseBoolean(properties.getProperty("ctrl_click")));
+//            }
             if (properties.containsKey("fullscreen_mode")) {
                 LegacyFullscreen.IMPLEMENTATION.set(LegacyFullscreen.FullscreenImplementation.valueOf(properties.getProperty("fullscreen_mode").toUpperCase(Locale.ROOT)));
             }
@@ -58,7 +67,7 @@ public class MacIntegration {
 
     public static void saveConfig() {
         Properties properties = new Properties();
-        properties.setProperty("ctrl_click", MacosInputs.CONTROL_CLICK_IS_RIGHT_CLICK.get().toString());
+//        properties.setProperty("ctrl_click", MacosInputs.CONTROL_CLICK_IS_RIGHT_CLICK.get().toString());
         properties.setProperty("fullscreen_mode", LegacyFullscreen.IMPLEMENTATION.get().name().toLowerCase(Locale.ROOT));
 
         Path config = MacIntegration.platform.getConfigPath();
@@ -67,5 +76,24 @@ public class MacIntegration {
         } catch (IOException e) {
             MacIntegration.LOGGER.error("Failed to write config", e);
         }
+    }
+
+    /** this is meant solely as information to help passersby */
+    @Retention(RetentionPolicy.CLASS)
+    public @interface NativeType {
+        String value();
+    }
+
+    public static Proxy getWindow(@NativeType("SDL_Window *") long handle) {
+        if (handle == 0L) handle = Minecraft.getInstance().getWindow().handle();
+        @NativeType("SDL_PropertiesID") int properties = SDLVideo.SDL_GetWindowProperties(handle);
+        @NativeType("void *") long ptr = SDLProperties.SDL_GetPointerProperty(properties, SDLVideo.SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, 0);
+        if (ptr == 0) throw new NullPointerException("SDL_PROP_WINDOW_COCOA_WINDOW_POINTER returned a null pointer");
+        @NativeType("id") Proxy window = new Proxy(new Pointer(ptr));
+        return window;
+    }
+    
+    public static Proxy getWindow() {
+        return getWindow(0L);
     }
 }

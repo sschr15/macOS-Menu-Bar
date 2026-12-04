@@ -7,9 +7,8 @@
 package com.sschr15.mods.macintegration.notch;
 
 import ca.weblite.objc.Proxy;
+import com.sschr15.mods.macintegration.MacIntegration;
 import com.sun.jna.Pointer;
-import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFWNativeCocoa;
 
 public final class BuiltInFullscreen implements LegacyFullscreen {
     private static final int FULLSCREEN_MASK = 1 << 14;
@@ -21,13 +20,13 @@ public final class BuiltInFullscreen implements LegacyFullscreen {
 
     @Override
     public void toggleFullscreen() {
-        Proxy window = new Proxy(new Pointer(GLFWNativeCocoa.glfwGetCocoaWindow(Minecraft.getInstance().getWindow().handle())));
+        Proxy window = MacIntegration.getWindow();
         window.send("toggleFullScreen:", Pointer.NULL);
     }
 
     @Override
     public boolean shutdown() {
-        Proxy window = new Proxy(new Pointer(GLFWNativeCocoa.glfwGetCocoaWindow(Minecraft.getInstance().getWindow().handle())));
+        Proxy window = MacIntegration.getWindow();
         int styleMask = window.sendInt("styleMask");
         if ((styleMask & FULLSCREEN_MASK) != 0) {
             window.send("toggleFullScreen:", Pointer.NULL);

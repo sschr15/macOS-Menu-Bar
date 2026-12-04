@@ -13,6 +13,7 @@
 package com.sschr15.mods.macintegration.fabric;
 
 import com.sschr15.mods.macintegration.Platform;
+import com.sschr15.mods.macintegration.menubar.objc.Option;
 import com.sschr15.mods.macintegration.menubar.objc.Submenu;
 import com.terraformersmc.modmenu.gui.ModsScreen;
 import net.fabricmc.loader.api.FabricLoader;
@@ -57,6 +58,6 @@ public class FabricPlatform implements Platform {
 // separated to avoid potential class loading issues - optional dependencies is hard tm
 class ModMenuOption {
     static void init(Submenu appMenu) {
-        appMenu.option(Component.translatable("modmenu.title"), "", () -> Minecraft.getInstance().gui.setScreen(new ModsScreen(Minecraft.getInstance().gui.screen())));
+        appMenu.insert(1, Option.of(Component.translatable("modmenu.title"), "", () -> Minecraft.getInstance().gui.setScreen(new ModsScreen(Minecraft.getInstance().gui.screen()))));
     }
 }

@@ -7,6 +7,7 @@
 package com.sschr15.mods.macintegration.neoforge;
 
 import com.sschr15.mods.macintegration.Platform;
+import com.sschr15.mods.macintegration.menubar.objc.Option;
 import com.sschr15.mods.macintegration.menubar.objc.Submenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -29,9 +30,9 @@ public class NeoforgePlatform implements Platform {
     }
     @Override
     public void addModsOption(Submenu appMenu) {
-        appMenu.option(Component.translatable("fml.menu.mods"), "", () -> {
+        appMenu.insert(1, Option.of(Component.translatable("fml.menu.mods"), "", () -> {
             Minecraft.getInstance().gui.setScreen(ModListScreen.create(Minecraft.getInstance().gui.screen()));
-        });
+        }));
     }
 
     @Override

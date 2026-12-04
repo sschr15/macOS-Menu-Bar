@@ -24,11 +24,8 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundChangeGameModePacket;
 import net.minecraft.server.commands.GameModeCommand;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
-import org.intellij.lang.annotations.MagicConstant;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.*;
 
@@ -73,8 +70,7 @@ public class DebugMenu extends NSObject {
     public void runKey(Proxy menuItem) {
         int tag = menuItem.sendInt("tag");
         int code = tag & 0xff;
-        boolean isScancode = (tag & 0x400) != 0;
-        KeyEvent event = new KeyEvent(isScancode ? InputConstants.UNKNOWN.getValue() : code, code, 0);
+        KeyEvent event = new KeyEvent(code, code, 0);
         ((KeyboardHandlerAccessor) Minecraft.getInstance().keyboardHandler).menubar$runArbitraryRequest(event);
     }
 
@@ -103,12 +99,12 @@ public class DebugMenu extends NSObject {
     }
 
     private Option option(@Translatable String title, KeyMapping keyMapping) {
-        Option option = menu.option(Component.translatable(title), "runKey:", "");
+        Option option = Option.of(Component.translatable(title), "runKey:", "");
         option.setTarget(this);
         InputConstants.Key key = ((KeyAccessor) keyMapping).macintegration$getKey();
-        boolean isScancode = key.getType() == InputConstants.Type.SCANCODE;
-        int code = key.getValue() | (isScancode ? 0x400 : 0);
+        int code = key.getValue();
         option.setTag(code);
+        menu.add(option);
         return option;
     }
 
@@ -131,11 +127,13 @@ public class DebugMenu extends NSObject {
         option("menubar.debug.dump_dynamic_textures", o.keyDebugDumpDynamicTextures);
         option("menubar.debug.reload_resourcepacks", o.keyDebugReloadResourcePacks);
 
-        Submenu gameModeSwitcher = menu.submenu(Component.translatable("menubar.debug.set_game_mode"));
+        Submenu gameModeSwitcher = Submenu.of(Component.translatable("menubar.debug.set_game_mode"));
+        menu.add(gameModeSwitcher);
         for (GameType gameMode : GameType.values()) {
-            Option option = gameModeSwitcher.option(gameMode.getLongDisplayName(), "setGameMode:", "");
+            Option option = Option.of(gameMode.getLongDisplayName(), "setGameMode:", "");
             option.setTarget(this);
             option.setTag(gameMode.getId() | 0x200);
+            gameModeSwitcher.add(option);
         }
 
         for (Option option : disabledIfReducedInfo) {

@@ -6,6 +6,7 @@
 
 package com.sschr15.mods.macintegration.notch.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.Window;
 import com.sschr15.mods.macintegration.notch.ZoomButtonHandler;
 import org.spongepowered.asm.mixin.Final;
@@ -21,7 +22,7 @@ public abstract class WindowMixin {
     @Final
     private long handle;
 
-    @Inject(method = "<init>", at = @At("RETURN"))
+    @Inject(method = "<init>(Lcom/mojang/blaze3d/platform/WindowEventHandler;Lcom/mojang/blaze3d/platform/DisplayData;Ljava/lang/String;ZLjava/lang/String;Lcom/mojang/blaze3d/platform/MonitorManager;Lcom/mojang/renderpearl/api/device/GpuBackend;I)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;setWindowMaxSize(II)V"))
     private void init(CallbackInfo ci) {
         ZoomButtonHandler.init(handle);
     }

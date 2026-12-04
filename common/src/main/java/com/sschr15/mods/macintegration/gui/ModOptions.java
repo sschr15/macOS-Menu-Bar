@@ -28,7 +28,6 @@ public class ModOptions extends OptionsSubScreen {
 
     @Override
     protected void addOptions() {
-        list.addBig(MacosInputs.CONTROL_CLICK_IS_RIGHT_CLICK);
         list.addBig(LegacyFullscreen.IMPLEMENTATION);
     }
 

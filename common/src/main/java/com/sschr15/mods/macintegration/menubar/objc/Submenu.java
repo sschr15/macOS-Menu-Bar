@@ -7,104 +7,88 @@
 package com.sschr15.mods.macintegration.menubar.objc;
 
 import ca.weblite.objc.Client;
-import ca.weblite.objc.NSObject;
 import ca.weblite.objc.Proxy;
-import ca.weblite.objc.RuntimeUtils;
-import ca.weblite.objc.annotations.Msg;
-import com.sun.jna.Pointer;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public final class Submenu extends MenuItem {
 
-    static class Actionable extends NSObject {
-        private final Runnable action;
-
-        Actionable(Runnable action) {
-            super("NSObject");
-            this.action = action;
-        }
-
-        @Msg(selector = "performAction:", signature = Option.ACTION_SIGNATURE)
-        private void performAction(Proxy ignored) {
-            action.run();
-        }
-    }
-
     private final Proxy menu;
-    private final Proxy app;
     private final List<MenuItem> children = new ArrayList<>();
 
-    Submenu(Client client, Proxy app, Proxy menu, Proxy item) {
+    Submenu(Client client, Proxy menu, Proxy item, boolean isExistingMenu) {
         super(client, item);
-        this.app = app;
         this.menu = menu;
+
+        if (!isExistingMenu) return;
+
+        int itemCount = menu.sendInt("numberOfItems");
+        for (int i = 0; i < itemCount; i++) {
+            Proxy subItem = menu.sendProxy("itemAtIndex:", i);
+            children.add(new NativeMenuItem(subItem));
+        }
     }
 
     public void clear() {
         menu.send("removeAllItems");
     }
 
-    public Option option(Component title, String action, String keyEquivalent) {
-        return option(title, RuntimeUtils.sel(action), keyEquivalent);
-    }
-
-    public Option option(Component title, Pointer action, String keyEquivalent) {
-        Proxy item = client.sendProxy("NSMenuItem", "alloc");
-        item.send("initWithTitle:action:keyEquivalent:", title.getString(), action, keyEquivalent);
-        menu.send("addItem:", item);
-        Option option = new Option(client, item);
-        option.setComponent(title);
-        children.add(option);
-        return option;
-    }
-
-    public Option option(Component title, String keyEquivalent, Runnable action) {
-        Actionable actionable = new Actionable(action);
-        Proxy item = client.sendProxy("NSMenuItem", "alloc");
-        item.send("initWithTitle:action:keyEquivalent:", title.getString(), RuntimeUtils.sel("performAction:"), keyEquivalent);
-        item.send("setTarget:", actionable);
-        menu.send("addItem:", item);
-        Option option = new Option(client, item);
-        option.setComponent(title);
-        children.add(option);
-        return option;
-    }
-
-    public Submenu submenu(Component title) {
-        Proxy item = menu.sendProxy("addItemWithTitle:action:keyEquivalent:", title.getString(), null, "");
-        Proxy submenu = client.sendProxy("NSMenu", "alloc");
+    public static Submenu of(Component title) {
+        Proxy item = Client.getInstance().sendProxy("NSMenuItem", "alloc").sendProxy("initWithTitle:action:keyEquivalent:", title.getString(), null, "");
+        Proxy submenu = Client.getInstance().sendProxy("NSMenu", "alloc");
         item.send("setSubmenu:", submenu);
-        Submenu submenu1 = new Submenu(client, app, submenu, item);
+        Submenu submenu1 = new Submenu(Client.getInstance(), submenu, item, false);
         submenu1.setComponent(title);
-        children.add(submenu1);
         return submenu1;
-    }
-
-    public void services() {
-        Option option = option(Component.translatable("menubar.app_menu.services"), (Pointer) null, "");
-        Proxy services = client.sendProxy("NSMenu", "alloc");
-        app.send("setServicesMenu:", services);
-        option.item.send("setSubmenu:", services);
-    }
-
-    public void separator() {
-        menu.send("addItem:", client.sendProxy("NSMenuItem", "separatorItem"));
-    }
-
-    public Option sectionHeader(Component title) {
-        Proxy item = client.sendProxy("NSMenuItem", "sectionHeaderWithTitle:", title.getString());
-        menu.send("addItem:", item);
-        Option option = new Option(client, item);
-        option.setComponent(title);
-        children.add(option);
-        return option;
     }
 
     public void update() {
         menu.send("update");
+    }
+
+    private static String getFromReturn(Object o) {
+        return switch (o) {
+            case Proxy proxy -> proxy.sendString("UTF8String");
+            case String s -> s;
+            case null -> "null";
+            default -> o.toString();
+        };
+    }
+
+    public Optional<MenuItem> getByTitle(String title) {
+        return children.stream().filter(item -> title.equals(getFromReturn(item.item.send("title")))).findAny()
+                .or(() -> Optional.ofNullable(menu.sendProxy("itemWithTitle:", title)).map(NativeMenuItem::new));
+    }
+
+    public MenuItem get(int index) {
+        return children.get(index);
+    }
+
+    public boolean remove(MenuItem item) {
+        if (children.remove(item)) {
+            menu.send("removeItem:", item.item);
+            return true;
+        }
+        return false;
+    }
+
+    public MenuItem remove(int index) {
+        MenuItem item = children.remove(index);
+        menu.send("removeItem:", item.item);
+        return item;
+    }
+
+    public void add(MenuItem item) {
+        menu.send("addItem:", item.item);
+        children.add(item);
+    }
+
+    public void insert(int index, MenuItem item) {
+        menu.send("insertItem:atIndex:", item.item, index);
+        children.add(index, item);
     }
 
     @Override
@@ -112,5 +96,11 @@ public final class Submenu extends MenuItem {
         super.refresh();
         children.forEach(MenuItem::refresh);
         update();
+    }
+
+    @Override
+    public String toString() {
+        Object title = item.send("title");
+        return title instanceof Proxy p ? p.sendString("UTF8String") : title.toString();
     }
 }

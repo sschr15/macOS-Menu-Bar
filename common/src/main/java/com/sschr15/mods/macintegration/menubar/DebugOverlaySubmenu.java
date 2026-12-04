@@ -10,6 +10,7 @@ import ca.weblite.objc.NSObject;
 import ca.weblite.objc.Proxy;
 import ca.weblite.objc.annotations.Msg;
 import com.sschr15.mods.macintegration.menubar.objc.Option;
+import com.sschr15.mods.macintegration.menubar.objc.Separator;
 import com.sschr15.mods.macintegration.menubar.objc.StateValue;
 import com.sschr15.mods.macintegration.menubar.objc.Submenu;
 import it.unimi.dsi.fastutil.floats.FloatComparators;
@@ -79,17 +80,20 @@ public class DebugOverlaySubmenu {
     private final Map<DebugScreenProfile, Option> profiles = new EnumMap<>(DebugScreenProfile.class); 
 
     public DebugOverlaySubmenu(Submenu debugMenu) {
-        overlayMenu = debugMenu.submenu(Component.translatable("debug.options.category.renderer"));
+        overlayMenu = Submenu.of(Component.translatable("debug.options.category.renderer"));
+        debugMenu.add(overlayMenu);
+
         instance = this;
 
-        overlayMenu.sectionHeader(Component.translatable("macintegration.debug.set_profile"));
+        overlayMenu.add(Option.sectionHeader(Component.translatable("macintegration.debug.set_profile")));
         for (DebugScreenProfile entry : DebugScreenEntries.PROFILES.keySet()) {
-            Option option = overlayMenu.option(Component.translatable(entry.translationKey()), "set:", "");
+            Option option = Option.of(Component.translatable(entry.translationKey()), "set:", "");
             option.setTarget(new Profile(entry, profiles.values()));
+            overlayMenu.add(option);
             profiles.put(entry, option);
         }
 
-        overlayMenu.separator();
+        overlayMenu.add(Separator.of());
 
         List<Map.Entry<Identifier, DebugScreenEntry>> all = new ArrayList<>(DebugScreenEntries.allEntries().entrySet());
         all.sort(COMPARATOR);
@@ -98,8 +102,9 @@ public class DebugOverlaySubmenu {
             String name = entry.getKey().getPath();
             DebugScreenEntry item = entry.getValue();
             MenuItemTarget checker = new MenuItemTarget(entry.getKey(), item);
-            Option option = overlayMenu.option(Component.literal(name), "toggleOption:", "");
+            Option option = Option.of(Component.literal(name), "toggleOption:", "");
             option.setTarget(checker);
+            overlayMenu.add(option);
             renderers.put(entry.getKey(), option);
         }
     }
