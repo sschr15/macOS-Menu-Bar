@@ -46,3 +46,11 @@ configurations {
         }
     }
 }
+
+tasks.processResources {
+    val service = "META-INF/services/com.sschr15.mods.macintegration.Platform"
+    exclude(service)
+    doLast { 
+        file("src/main/resources/$service").copyTo(outputs.files.singleFile.resolve(service))
+    }
+}

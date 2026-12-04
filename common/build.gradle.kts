@@ -17,7 +17,7 @@ dependencies {
     compileOnly("net.fabricmc:sponge-mixin:0.17.4+mixin.0.8.7")
     compileOnly("io.github.llamalad7:mixinextras-common:0.5.3")
     annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3")
-    
+
     compileOnly("maven.modrinth:iris:1.11.4+26.1-neoforge")
 }
 
